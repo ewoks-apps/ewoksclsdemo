@@ -8,7 +8,8 @@ variables:
   WARNING2: "ignore::DeprecationWarning:orangecanvas.utils.localization.si"
   WARNING3: "ignore:invalid value encountered in sqrt:RuntimeWarning:orangecontrib.spectroscopy.widgets.preprocessors.xas" # k of the energies below the edge
   WARNING4: "ignore::UserWarning:orangecontrib.spectroscopy.preprocess.utils"
-  IGNORE_WARNINGS: '-W "${WARNING1}" -W "${WARNING2}" -W "${WARNING3}" -W "${WARNING4}"'
+  WARNING5: "ignore:RecentPathsWidgetMixin is deprecated:DeprecationWarning" # Orange3 3.39 (Python 3.10)
+  IGNORE_WARNINGS: '-W "${WARNING1}" -W "${WARNING2}" -W "${WARNING3}" -W "${WARNING4}" -W "${WARNING5}"'
   PYTEST_WARNINGS: "-W error ${IGNORE_WARNINGS}"
 
 ruff:

@@ -20,13 +20,15 @@ jobs:
     with:
       python-version: ${{ matrix.python-version }}
       qt-api: PyQt6
-      # Orange-Spectroscopy warns about k below the edge and about its preprocessor classes
+      # Orange-Spectroscopy warns about k below the edge and about its preprocessor classes.
+      # Orange3 3.39 (Python 3.10) uses the deprecated RecentPathsWidgetMixin.
       pytest-args: >-
         -v -ra -W error
         -W ignore::DeprecationWarning:orangecanvas.utils.localization
         -W ignore::DeprecationWarning:orangecanvas.utils.localization.si
         -W "ignore:invalid value encountered in sqrt:RuntimeWarning:orangecontrib.spectroscopy.widgets.preprocessors.xas"
         -W "ignore::UserWarning:orangecontrib.spectroscopy.preprocess.utils"
+        -W "ignore:RecentPathsWidgetMixin is deprecated:DeprecationWarning"
     strategy:
       fail-fast: false
       matrix:
