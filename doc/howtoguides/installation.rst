@@ -9,17 +9,17 @@ Python 3.10 or higher is necessary. Install in a Python environment, for example
 
 This installs Ewoks, Orange3, Orange-Spectroscopy, ewoksxas and est with Larch.
 
-The comparison script in :doc:`../tutorials/compare` also needs matplotlib:
-
-.. code-block:: bash
-
-    pip install matplotlib
-
 Host without display
 --------------------
 
-The Orange widgets need Qt, also in headless execution.
-On a host without display, set the Qt platform before you execute a workflow:
+The workflows with Orange-Spectroscopy widgets (``orange_spectroscopy_xas`` and ``mixed_xas``) need Qt, also when they execute headless.
+On a host without display, they stop with this message:
+
+.. code-block:: text
+
+    QT MESSAGE: could not connect to display
+
+Set the Qt platform before you execute these workflows:
 
 .. code-block:: bash
 

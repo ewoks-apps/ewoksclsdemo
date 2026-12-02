@@ -8,11 +8,11 @@
 
 Ewoks workflows for X-ray absorption spectroscopy (XAS) with three Orange add-ons:
 
-- [Orange-Spectroscopy](https://github.com/Quasars/orange-spectroscopy): the add-on of Quasar.
-- [ewoksxas](https://ewoksxas.readthedocs.io): XAS with Ewoks widgets and Orange tables.
-- [est](https://ewoksest.readthedocs.io): XAS with Ewoks widgets, PyMca and Larch.
+- [Orange-Spectroscopy](https://github.com/Quasars/orange-spectroscopy): the spectroscopy add-on of Quasar.
+- [ewoksxas](https://ewoksxas.readthedocs.io): XAS with Larch.
+- [est](https://ewoksest.readthedocs.io): XAS with Larch or PyMca.
 
-Each workflow runs headless with the Ewoks core engine, or interactively in the Orange canvas.
+Each workflow runs without a graphical interface (headless), or in the Orange canvas.
 
 ## Getting started
 

@@ -28,7 +28,7 @@ All three packages add widgets to the Orange canvas. They differ in how Ewoks ex
     * - Data between steps
       - Orange table
       - Orange table
-      - ``XASObject``
+      - ``XASObject``: an est object with the spectra and their results
     * - XAS algorithms
       - `extranormal3 <https://pypi.org/project/extranormal3/>`_
       - Larch

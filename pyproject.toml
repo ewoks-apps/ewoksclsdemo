@@ -26,10 +26,10 @@ requires-python = ">=3.10"
 dependencies = [
     "ewoks",
     "ewokscore",
-    "ewoksorange[orange] >=6.0.0rc8",
+    "ewoksorange[orange] >=6.0.0rc9",
     "orange-spectroscopy",
-    "ewoksxas",
-    "est[larch] >=2.2.0rc3",
+    "ewoksxas >=0.4.0rc1",
+    "est[larch] >=2.2.0rc4",
     "h5py",
     "numpy",
 ]

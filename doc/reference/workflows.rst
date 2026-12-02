@@ -9,34 +9,45 @@ Ewoks Workflows
       - Necessary inputs
     * - ``orange_spectroscopy_xas``
       - File → XAS normalization → EXAFS extraction → Spectra (Orange-Spectroscopy)
-      - ``file:recent_urls``: list with the URL of an Orange table, for example ``["file:///data/cu_foil.tab"]``
+      - ``file:recent_urls``: list with the ``file://`` URL of an Orange table
     * - ``ewoksxas_xas``
       - Read Sources → Read Scans → Normalize, and Read Scans → AutoBK → Xftf (ewoksxas)
-      - ``read_sources:file_paths``: list of HDF5 files
+      - ``read_sources:file_paths``: list of HDF5 file paths
     * - ``est_xas``
       - Read → pre_edge → autobk → xftf → Write (est with Larch)
       - ``read:input_information``: the energy and mu datasets, see below.
-        ``write:output_file``: the HDF5 file for the results.
+        ``write:output_file``: the HDF5 file path for the results.
     * - ``mixed_xas``
       - Read Sources → Read Scans (ewoksxas) → XAS normalization → EXAFS extraction → Spectra (Orange-Spectroscopy)
-      - ``read_sources:file_paths``: list of HDF5 files
+      - ``read_sources:file_paths``: list of HDF5 file paths
 
-The ``input_information`` of ``est_xas`` gives the datasets as silx URLs:
+The inputs give files in three forms:
+
+* ``recent_urls``: a ``file://`` URL, for example ``file:///path/to/cu_foil.tab``. A path or a missing file gives no error and empty results.
+* ``file_paths`` and ``output_file``: a file path.
+* ``input_information``: a silx URL, ``silx://FILE?DATASET``, with the HDF5 dataset path after ``?``:
 
 .. code-block:: json
 
     {
-        "channel_url": "silx:///data/cu_foil.h5?/1.1/measurement/energy",
-        "spectra_url": "silx:///data/cu_foil.h5?/1.1/measurement/mu",
+        "channel_url": "silx:///path/to/cu_foil.h5?/1.1/measurement/energy",
+        "spectra_url": "silx:///path/to/cu_foil.h5?/1.1/measurement/mu",
         "energy_unit": "electron_volt"
     }
+
+To list all inputs of a workflow with their default values:
+
+.. code-block:: bash
+
+    ewoks show orange_spectroscopy_xas --workflow-module ewoksclsdemo.workflows
 
 Parameters
 ----------
 
 All workflows process the Cu K edge with these parameters:
 
-* Edge energy e0: Larch finds 8980.5 eV. Orange-Spectroscopy does not find it, so the workflows give 8980.5 eV.
+* Edge energy e0: Larch finds 8980.5 eV.
+  Orange-Spectroscopy does not find it, so ``orange_spectroscopy_xas`` and ``mixed_xas`` give 8980.5 eV.
 * Pre-edge fit: -200 eV to -30 eV from the edge.
 * Post-edge fit: 50 eV to 800 eV from the edge, polynomial of degree 2.
 * chi(k) background:
@@ -49,7 +60,8 @@ All workflows process the Cu K edge with these parameters:
 Load a workflow
 ---------------
 
-To load a workflow by its short name, give the Python package of the workflows.
+The workflows are JSON files in the Python package ``ewoksclsdemo.workflows``.
+To load a workflow by its name, give this package.
 
 On the command line, use ``--workflow-module``:
 
@@ -69,7 +81,7 @@ In Python, use ``root_module``:
             {
                 "id": "file",
                 "name": "recent_urls",
-                "value": ["file:///data/cu_foil.tab"],
+                "value": ["file:///path/to/cu_foil.tab"],
             }
         ],
         load_options={"root_module": "ewoksclsdemo.workflows"},

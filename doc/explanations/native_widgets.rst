@@ -19,17 +19,18 @@ In the workflow file, a native widget is a node of type ``generated``:
         ]
     }
 
-When the Ewoks core engine executes the node, the task:
+When the ``core`` engine executes the node, the task:
 
 1. Creates the widget without showing it.
 2. Gives the node inputs to the widget: a name of a setting sets the setting, a name of an input signal sends the value to the input.
 3. Waits for the output signals and returns them as task outputs.
 
-The names of the inputs and outputs are the attribute names in the classes ``Inputs`` and ``Outputs`` of the widget,
-for example ``data`` and ``preprocessed_data`` for "Preprocess Spectra".
+``ewoks show WORKFLOW`` lists the inputs of each node.
+The outputs have the names of the output signals in the code of the widget,
+for example ``preprocessed_data`` for "Preprocess Spectra".
 
 In the Orange canvas, the node is the normal widget.
 Ewoks gives the node inputs to the widget as settings or input signals.
 
-A native widget does its processing in the widget, so the core engine needs Qt.
+A native widget does its processing in the widget, so the ``core`` engine needs Qt.
 On a host without display, see :doc:`../howtoguides/installation`.

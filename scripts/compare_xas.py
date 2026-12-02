@@ -11,6 +11,7 @@ from pathlib import Path
 import h5py
 import matplotlib.pyplot as plt
 from ewoks import execute_graph
+from ewoksxas.converters.orange import Converter
 from orangecontrib.spectroscopy.data import getx
 
 from ewoksclsdemo.example_data import save_example_data
@@ -49,14 +50,15 @@ def run_ewoksxas(h5_file: Path) -> dict:
             {"id": "xftf", "name": "Data", "new_name": "chir"},
         ],
     )
-    norm, chi, chir = results["norm"], results["chi"], results["chir"]
+    norm, chi = results["norm"], results["chi"]
     k = getx(chi)
+    r, chir = Converter.from_table(results["chir"]).complex_features
     return {
         "e0": norm.get_column("e0")[0],
         "edge step": norm.get_column("edge_step")[0],
         "norm": (getx(norm), norm.X[0]),
         "k2chi": (k, k**2 * chi.X[0]),
-        "chir": (getx(chir), chir.X[0]),
+        "chir": (r.astype(float), abs(chir[0])),
     }
 
 
@@ -90,7 +92,7 @@ def run_est(h5_file: Path, output_file: Path) -> dict:
 
 
 def main(directory: str) -> None:
-    directory = Path(directory).resolve()
+    directory = Path(directory).absolute()
     files = save_example_data(directory)
     results = {
         "Orange-Spectroscopy": run_orange_spectroscopy(files["tab"]),

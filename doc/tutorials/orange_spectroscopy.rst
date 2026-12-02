@@ -2,7 +2,8 @@ Run an Orange-Spectroscopy workflow with Ewoks
 ==============================================
 
 This tutorial executes the workflow ``orange_spectroscopy_xas``.
-The workflow has only native widgets of Orange and Orange-Spectroscopy:
+The workflow has only native Orange widgets: widgets of Orange and Orange-Spectroscopy that do not know Ewoks.
+Ewoks executes them without changes. See :doc:`../explanations/native_widgets`.
 
 .. image:: img/canvas_orange_spectroscopy.png
 
@@ -29,7 +30,7 @@ Ewoks uses the node id to give inputs to a node and to get its outputs.
 
 Ewoks executes the same workflow in two ways:
 
-* Headless, with the Ewoks core engine. Use this for automatic processing, for example after each scan.
+* Headless, with the ``core`` engine. Use this for automatic processing, for example after each scan.
 * Interactively, in the Orange canvas. Use this to change the parameters and look at the data.
 
 Install *ewoksclsdemo* first. See :doc:`../howtoguides/installation`.
@@ -48,6 +49,23 @@ The command writes two files with the same XAS spectrum of a Cu foil:
 * ``cu_foil.tab``: an Orange table. The column names are the energies in eV. The row is the absorption mu.
 * ``cu_foil.h5``: an HDF5 file with the layout of Bliss, the control system of the ESRF. ewoksxas and est read this file. See :doc:`compare`.
 
+Show the inputs of the workflow
+-------------------------------
+
+.. code-block:: bash
+
+    ewoks show orange_spectroscopy_xas --workflow-module ewoksclsdemo.workflows
+
+``--workflow-module ewoksclsdemo.workflows`` tells Ewoks where to find the workflow ``orange_spectroscopy_xas``.
+The workflows are JSON files in the folder that this command prints:
+
+.. code-block:: bash
+
+    python -c "import ewoksclsdemo.workflows as w; print(w.__path__[0])"
+
+``ewoks show`` lists the inputs of each node with their default values.
+For a native widget, the inputs are the settings and the input signals of the widget.
+
 Execute headless
 ----------------
 
@@ -60,10 +78,16 @@ On the command line:
         --outputs end
 
 * ``-pn NODE_ID:NAME=VALUE`` gives an input to a node.
-  The input ``recent_urls`` of the node ``file`` is a setting of the Orange "File" widget.
-* ``--outputs end`` prints the outputs of the last node: the k² chi(k) table in ``annotated_data``.
+  The input ``recent_urls`` of the node ``file`` is a setting of the Orange "File" widget: a list of URLs.
+  The workflow sets the "File" widget to read URLs, so the file must be given as a ``file://`` URL.
+  A file path, or a file that does not exist, gives no error: the workflow finishes with empty results (``None``).
+* ``--outputs end`` prints the outputs of the last node, ``spectra``.
+  Its output ``annotated_data`` is the k² chi(k) table.
 
-In Python:
+The Orange-Spectroscopy widgets also print a ``UserWarning`` ("should define __eq__ and __hash__") and a ``RuntimeWarning`` ("invalid value encountered in sqrt").
+These warnings do not change the results.
+
+In Python, get the k² chi(k) table from the output of the node ``exafs``:
 
 .. code-block:: python
 
@@ -84,6 +108,8 @@ In Python:
         outputs=[{"id": "exafs", "name": "preprocessed_data"}],
     )
     k2chi = results["preprocessed_data"]  # an Orange Table
+
+``root_module`` is the Python equivalent of ``--workflow-module``.
 
 To change a parameter, give the setting ``storedsettings`` of the "Preprocess Spectra" widget.
 For example, change the k-weight of the EXAFS extraction from 2 to 3 and execute the workflow again:
@@ -115,11 +141,12 @@ For example, change the k-weight of the EXAFS extraction from 2 to 3 and execute
     )
 
 The name ``orangecontrib.infrared.extractexafs`` is the identifier that Orange-Spectroscopy gives to the "Polynomial EXAFS extraction" step.
+``ewoks show`` prints the default ``storedsettings`` of each node.
 
 Execute in the Orange canvas
 ----------------------------
 
-Execute the workflow with the Orange engine:
+Execute the workflow with the ``orange`` engine:
 
 .. code-block:: bash
 
@@ -128,11 +155,17 @@ Execute the workflow with the Orange engine:
         --engine orange
 
 The Orange canvas opens with the workflow and executes it.
-Double-click a widget to open it:
+Double-click **EXAFS extraction** to open the widget:
 
 .. image:: img/widget_exafs.png
 
 Change the parameters in the widget. The widgets after it execute again.
 
-To save the workflow for the Ewoks core engine, use **File → Export Ewoks workflow...**.
-To open an Ewoks workflow in the canvas, start ``ewoks-canvas`` and use **File → Import Ewoks workflow...**.
+To save the workflow, use **File → Export Ewoks workflow...** and give a JSON file name, for example ``myworkflow.json``.
+Execute the saved workflow headless:
+
+.. code-block:: bash
+
+    ewoks execute myworkflow.json -pn "file:recent_urls=[\"file://$PWD/cu_foil.tab\"]"
+
+To open a JSON workflow in the canvas, start ``ewoks-canvas`` and use **File → Import Ewoks workflow...**.
