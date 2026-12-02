@@ -1,0 +1,155 @@
+{
+  "graph": {
+    "id": "ewoksxas_xas",
+    "label": "XAS with ewoksxas",
+    "schema_version": "1.1"
+  },
+  "nodes": [
+    {
+      "id": "read_sources",
+      "label": "Read Sources",
+      "task_type": "class",
+      "task_identifier": "ewoksxas.tasks.read_sources.ReadSources",
+      "default_inputs": [
+        {
+          "name": "file_paths",
+          "value": []
+        }
+      ],
+      "ows": {
+        "title": "Read Sources",
+        "position": "(100, 200)"
+      }
+    },
+    {
+      "id": "read_scans",
+      "label": "Read Scans",
+      "task_type": "class",
+      "task_identifier": "ewoksxas.tasks.read_scans.ReadScans",
+      "default_inputs": [
+        {
+          "name": "parameters",
+          "value": {
+            "x": "/measurement/energy",
+            "counters": [
+              {
+                "name": "mu",
+                "path": "/measurement/mu"
+              }
+            ]
+          }
+        }
+      ],
+      "ows": {
+        "title": "Read Scans",
+        "position": "(300, 200)"
+      }
+    },
+    {
+      "id": "normalize",
+      "label": "Normalize",
+      "task_type": "class",
+      "task_identifier": "ewoksxas.tasks.normalize.Normalize",
+      "default_inputs": [
+        {
+          "name": "parameters",
+          "value": {
+            "pre1": -200.0,
+            "pre2": -30.0,
+            "norm1": 50.0,
+            "norm2": 800.0,
+            "nnorm": 2
+          }
+        }
+      ],
+      "ows": {
+        "title": "Normalize",
+        "position": "(500, 100)"
+      }
+    },
+    {
+      "id": "autobk",
+      "label": "AutoBK",
+      "task_type": "class",
+      "task_identifier": "ewoksxas.tasks.autobk.AutoBK",
+      "default_inputs": [
+        {
+          "name": "parameters",
+          "value": {
+            "rbkg": 1.0,
+            "kweight": 2,
+            "output": "chi"
+          }
+        }
+      ],
+      "ows": {
+        "title": "AutoBK",
+        "position": "(500, 300)"
+      }
+    },
+    {
+      "id": "xftf",
+      "label": "Xftf",
+      "task_type": "class",
+      "task_identifier": "ewoksxas.tasks.xftf.Xftf",
+      "default_inputs": [
+        {
+          "name": "parameters",
+          "value": {
+            "kmin": 3.0,
+            "kmax": 14.0,
+            "kweight": 2,
+            "dk": 1,
+            "window": "kaiser"
+          }
+        }
+      ],
+      "ows": {
+        "title": "Xftf",
+        "position": "(700, 300)"
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "read_sources",
+      "target": "read_scans",
+      "data_mapping": [
+        {
+          "source_output": "Data",
+          "target_input": "Data"
+        }
+      ]
+    },
+    {
+      "source": "read_scans",
+      "target": "normalize",
+      "data_mapping": [
+        {
+          "source_output": "Data",
+          "target_input": "Data"
+        }
+      ]
+    },
+    {
+      "source": "read_scans",
+      "target": "autobk",
+      "data_mapping": [
+        {
+          "source_output": "Data",
+          "target_input": "Data"
+        }
+      ]
+    },
+    {
+      "source": "autobk",
+      "target": "xftf",
+      "data_mapping": [
+        {
+          "source_output": "Data",
+          "target_input": "Data"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+[build-system]
+requires = [
+    "setuptools>=77",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ewoksclsdemo"
+version = "0.1.0"
+keywords = [
+    "ewoks",
+    "orange3 add-on",
+    "spectroscopy",
+]
+
+authors = [{name = "ESRF", email = "dau-pydev@esrf.fr"}]
+description = "Ewoks workflows with Orange-Spectroscopy, ewoksxas and est for the Canadian Light Source"
+readme = {file = "README.md", content-type = "text/markdown"}
+license = "MIT"
+license-files = ["LICENSE.md"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "ewoks",
+    "ewokscore",
+    "ewoksorange[orange] >=6.0.0rc8",
+    "orange-spectroscopy",
+    "ewoksxas",
+    "est[larch] >=2.2.0rc3",
+    "h5py",
+    "numpy",
+]
+
+[project.urls]
+Homepage = "https://github.com/ewoks-apps/ewoksclsdemo/"
+Documentation = "https://ewoksclsdemo.readthedocs.io/"
+Repository = "https://github.com/ewoks-apps/ewoksclsdemo/"
+Issues = "https://github.com/ewoks-apps/ewoksclsdemo/issues"
+Changelog = "https://github.com/ewoks-apps/ewoksclsdemo/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+test = [
+    "pytest >=7",
+    "pytest-qt",
+]
+dev = [
+    "ewoksclsdemo[test]",
+    "ruff",
+]
+doc = [
+    "ewoksclsdemo[test]",
+    "sphinx >=4.5",
+    "pydata-sphinx-theme",
+    "sphinx-copybutton",
+]
+
+[tool.setuptools]
+package-dir = {""= "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"ewoksclsdemo.workflows" = ["*.ows", "*.json"]
+"ewoksclsdemo.resources" = ["*.xmu"]
+
+[project.entry-points."ewoks.workflows"]
+"ewoksclsdemo.workflows.*" = "ewoksclsdemo"
+
+[tool.coverage.run]
+omit = [
+    "*/tests/*"
+]
+[tool.ruff.lint]
+select = ["E", "F", "I", "S"]
+ignore = ["E203", "E501", "E701"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/test_*.py" = ["S101"]
+
+[tool.ruff.lint.isort]
+force-single-line = true

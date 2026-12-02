@@ -1,0 +1,176 @@
+{
+  "graph": {
+    "id": "mixed_xas",
+    "label": "XAS with the ewoksxas reader and Orange-Spectroscopy",
+    "schema_version": "1.1"
+  },
+  "nodes": [
+    {
+      "id": "read_sources",
+      "label": "Read Sources",
+      "task_type": "class",
+      "task_identifier": "ewoksxas.tasks.read_sources.ReadSources",
+      "default_inputs": [
+        {
+          "name": "file_paths",
+          "value": []
+        }
+      ],
+      "ows": {
+        "title": "Read Sources",
+        "position": "(100, 200)"
+      }
+    },
+    {
+      "id": "read_scans",
+      "label": "Read Scans",
+      "task_type": "class",
+      "task_identifier": "ewoksxas.tasks.read_scans.ReadScans",
+      "default_inputs": [
+        {
+          "name": "parameters",
+          "value": {
+            "x": "/measurement/energy",
+            "counters": [
+              {
+                "name": "mu",
+                "path": "/measurement/mu"
+              }
+            ]
+          }
+        }
+      ],
+      "ows": {
+        "title": "Read Scans",
+        "position": "(250, 200)"
+      }
+    },
+    {
+      "id": "normalize",
+      "label": "XAS normalization",
+      "task_type": "generated",
+      "task_identifier": "orangecontrib.spectroscopy.widgets.owpreprocess.OWPreprocess",
+      "task_generator": "ewoksorange.gui.workflows.task_wrappers.owwidget_task_wrapper",
+      "default_inputs": [
+        {
+          "name": "autocommit",
+          "value": true
+        },
+        {
+          "name": "storedsettings",
+          "value": {
+            "name": "",
+            "preprocessors": [
+              [
+                "orangecontrib.infrared.xasnormalization",
+                {
+                  "edge": 8980.5,
+                  "preedge_from": -200.0,
+                  "preedge_to": -30.0,
+                  "preedge_deg": 1,
+                  "postedge_from": 50.0,
+                  "postedge_to": 800.0,
+                  "postedge_deg": 2
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "ows": {
+        "title": "XAS normalization",
+        "position": "(400, 200)"
+      }
+    },
+    {
+      "id": "exafs",
+      "label": "EXAFS extraction",
+      "task_type": "generated",
+      "task_identifier": "orangecontrib.spectroscopy.widgets.owpreprocess.OWPreprocess",
+      "task_generator": "ewoksorange.gui.workflows.task_wrappers.owwidget_task_wrapper",
+      "default_inputs": [
+        {
+          "name": "autocommit",
+          "value": true
+        },
+        {
+          "name": "storedsettings",
+          "value": {
+            "name": "",
+            "preprocessors": [
+              [
+                "orangecontrib.infrared.extractexafs",
+                {
+                  "edge": 8980.5,
+                  "extra_from": 20.0,
+                  "extra_to": 800.0,
+                  "poly_deg": 7,
+                  "kweight": 2,
+                  "m": 2
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "ows": {
+        "title": "EXAFS extraction",
+        "position": "(550, 200)"
+      }
+    },
+    {
+      "id": "spectra",
+      "label": "k2 chi(k)",
+      "task_type": "generated",
+      "task_identifier": "orangecontrib.spectroscopy.widgets.owspectra.OWSpectra",
+      "task_generator": "ewoksorange.gui.workflows.task_wrappers.owwidget_task_wrapper",
+      "default_inputs": [],
+      "ows": {
+        "title": "k2 chi(k)",
+        "position": "(700, 200)"
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "read_sources",
+      "target": "read_scans",
+      "data_mapping": [
+        {
+          "source_output": "Data",
+          "target_input": "Data"
+        }
+      ]
+    },
+    {
+      "source": "read_scans",
+      "target": "normalize",
+      "data_mapping": [
+        {
+          "source_output": "Data",
+          "target_input": "data"
+        }
+      ]
+    },
+    {
+      "source": "normalize",
+      "target": "exafs",
+      "data_mapping": [
+        {
+          "source_output": "preprocessed_data",
+          "target_input": "data"
+        }
+      ]
+    },
+    {
+      "source": "exafs",
+      "target": "spectra",
+      "data_mapping": [
+        {
+          "source_output": "preprocessed_data",
+          "target_input": "data"
+        }
+      ]
+    }
+  ]
+}

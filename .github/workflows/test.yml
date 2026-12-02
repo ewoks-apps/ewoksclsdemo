@@ -1,0 +1,91 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  # Build Python package
+  build:
+    uses: ewoks-apps/.github/.github/workflows/python-build.yml@main
+
+  # Run tests
+  tests:
+    needs: build
+    uses: ewoks-apps/.github/.github/workflows/python-tests.yml@main
+    with:
+      python-version: ${{ matrix.python-version }}
+      qt-api: PyQt6
+      # Orange-Spectroscopy warns about k below the edge and about its preprocessor classes
+      pytest-args: >-
+        -v -ra -W error
+        -W ignore::DeprecationWarning:orangecanvas.utils.localization
+        -W ignore::DeprecationWarning:orangecanvas.utils.localization.si
+        -W "ignore:invalid value encountered in sqrt:RuntimeWarning:orangecontrib.spectroscopy.widgets.preprocessors.xas"
+        -W "ignore::UserWarning:orangecontrib.spectroscopy.preprocess.utils"
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14"]
+
+  # Run linter / checks
+  checks:
+    uses: ewoks-apps/.github/.github/workflows/python-check.yml@main
+
+  # Build documentation
+  docs:
+    needs: build
+    uses: ewoks-apps/.github/.github/workflows/python-docs.yml@main
+
+  # Execute the commands of the tutorials
+  tutorials:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_API: pyqt6
+      MPLBACKEND: Agg
+    steps:
+      - uses: ewoks-apps/.github/.github/actions/setup-python-package@main
+        with:
+          pre-install: |
+            sudo apt-get update
+            sudo apt-get install -y libegl1
+            pip install matplotlib
+
+      - name: Execute the tutorials
+        run: |
+          mkdir tutorials && cd tutorials
+          python -m ewoksclsdemo.example_data .
+          ewoks execute orange_spectroscopy_xas --workflow-module ewoksclsdemo.workflows \
+            -pn "file:recent_urls=[\"file://$PWD/cu_foil.tab\"]" --outputs end
+          ewoks execute mixed_xas --workflow-module ewoksclsdemo.workflows \
+            -pn "read_sources:file_paths=[\"$PWD/cu_foil.h5\"]" --outputs end
+          python ../scripts/compare_xas.py .
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: xas-comparison
+          path: tutorials/xas_comparison.png
+          retention-days: 1
+
+  # Single stable check for branch protection: aggregates all other jobs so
+  # branch protection never needs updating when jobs/matrix entries change.
+  ci-gate:
+    name: CI gate
+    needs: [build, tests, checks, docs, tutorials]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all jobs succeeded
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}" == "true" || "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "A required job failed or was cancelled"
+            exit 1
+          fi

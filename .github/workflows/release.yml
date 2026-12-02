@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  # Build Python package
+  build:
+    uses: ewoks-apps/.github/.github/workflows/python-build.yml@main
+
+  # Run tests
+  tests:
+    needs: build
+    uses: ewoks-apps/.github/.github/workflows/python-tests.yml@main
+    with:
+      qt-api: PyQt6
+      # Orange-Spectroscopy warns about k below the edge and about its preprocessor classes
+      pytest-args: >-
+        -v -ra -W error
+        -W ignore::DeprecationWarning:orangecanvas.utils.localization
+        -W ignore::DeprecationWarning:orangecanvas.utils.localization.si
+        -W "ignore:invalid value encountered in sqrt:RuntimeWarning:orangecontrib.spectroscopy.widgets.preprocessors.xas"
+        -W "ignore::UserWarning:orangecontrib.spectroscopy.preprocess.utils"
+
+  # Publish package to TestPyPI
+  publish-testpypi:
+    needs: tests
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: ewoks-apps/.github/.github/actions/setup-python-package@main
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  # Publish package to PyPI
+  publish-pypi:
+    needs: tests
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: ewoks-apps/.github/.github/actions/setup-python-package@main
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # Tag
+  tag-release:
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: ewoks-apps/.github/.github/actions/setup-python-package@main
+      - uses: ewoks-apps/.github/.github/actions/tag-release@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,64 @@
+include:
+  - project: dau/ci/pyci
+    file: .gitlab-ci-template.yml
+
+variables:
+  DISABLE_BLACK_FLAKE8: "yes"
+  QT_API: "pyqt6"
+  WARNING1: "ignore::DeprecationWarning:orangecanvas.utils.localization"
+  WARNING2: "ignore::DeprecationWarning:orangecanvas.utils.localization.si"
+  WARNING3: "ignore:invalid value encountered in sqrt:RuntimeWarning:orangecontrib.spectroscopy.widgets.preprocessors.xas" # k of the energies below the edge
+  WARNING4: "ignore::UserWarning:orangecontrib.spectroscopy.preprocess.utils"
+  IGNORE_WARNINGS: '-W "${WARNING1}" -W "${WARNING2}" -W "${WARNING3}" -W "${WARNING4}"'
+  PYTEST_WARNINGS: "-W error ${IGNORE_WARNINGS}"
+
+ruff:
+  extends: .ruff
+
+test-3.10:
+  extends: .test-3.10_glx
+
+test-3.14:
+  extends: .test-3.14_glx
+
+build_sdist:
+  extends: .build_sdist
+
+test_sdist-3.10:
+  extends: .test_sdist-3.10_glx
+
+test_sdist-3.14:
+  extends: .test_sdist-3.14_glx
+
+# Execute the commands of the tutorials
+tutorials-3.12:
+  extends: .test-3.12_glx
+  variables:
+    MPLBACKEND: "Agg"
+  script:
+    - python -m pip install $PIP_INSTALL_OPTIONS . matplotlib
+    - mkdir tutorials && cd tutorials
+    - python -m ewoksclsdemo.example_data .
+    - ewoks execute orange_spectroscopy_xas --workflow-module ewoksclsdemo.workflows -pn "file:recent_urls=[\"file://$PWD/cu_foil.tab\"]" --outputs end
+    - ewoks execute mixed_xas --workflow-module ewoksclsdemo.workflows -pn "read_sources:file_paths=[\"$PWD/cu_foil.h5\"]" --outputs end
+    - python ../scripts/compare_xas.py .
+  artifacts:
+    paths:
+      - tutorials/xas_comparison.png
+    when: always
+    expire_in: 2h
+
+build_doc:
+  extends: .build_doc
+
+pypi:
+  extends: .pypi
+
+testpypi:
+  extends: .testpypi
+
+pages:
+  extends: .pages
+
+assets:
+  extends: .assets

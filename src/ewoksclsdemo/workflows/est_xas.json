@@ -1,0 +1,136 @@
+{
+  "graph": {
+    "id": "est_xas",
+    "label": "XAS with est",
+    "schema_version": "1.1"
+  },
+  "nodes": [
+    {
+      "id": "read",
+      "label": "Read",
+      "task_type": "class",
+      "task_identifier": "est.core.process.read.ReadXasObject",
+      "default_inputs": [],
+      "ows": {
+        "title": "Read",
+        "position": "(100, 200)"
+      }
+    },
+    {
+      "id": "pre_edge",
+      "label": "pre_edge",
+      "task_type": "class",
+      "task_identifier": "est.core.process.larch.pre_edge.Larch_pre_edge",
+      "default_inputs": [
+        {
+          "name": "pre_edge_config",
+          "value": {
+            "pre1": -200.0,
+            "pre2": -30.0,
+            "norm1": 50.0,
+            "norm2": 800.0,
+            "nnorm": 2
+          }
+        }
+      ],
+      "ows": {
+        "title": "pre_edge",
+        "position": "(300, 200)"
+      }
+    },
+    {
+      "id": "autobk",
+      "label": "autobk",
+      "task_type": "class",
+      "task_identifier": "est.core.process.larch.autobk.Larch_autobk",
+      "default_inputs": [
+        {
+          "name": "autobk_config",
+          "value": {
+            "rbkg": 1.0,
+            "kweight": 2
+          }
+        }
+      ],
+      "ows": {
+        "title": "autobk",
+        "position": "(500, 200)"
+      }
+    },
+    {
+      "id": "xftf",
+      "label": "xftf",
+      "task_type": "class",
+      "task_identifier": "est.core.process.larch.xftf.Larch_xftf",
+      "default_inputs": [
+        {
+          "name": "xftf_config",
+          "value": {
+            "kmin": 3.0,
+            "kmax": 14.0,
+            "kweight": 2,
+            "dk": 1,
+            "window": "kaiser"
+          }
+        }
+      ],
+      "ows": {
+        "title": "xftf",
+        "position": "(700, 200)"
+      }
+    },
+    {
+      "id": "write",
+      "label": "Write",
+      "task_type": "class",
+      "task_identifier": "est.core.process.write.WriteXasObject",
+      "default_inputs": [],
+      "ows": {
+        "title": "Write",
+        "position": "(900, 200)"
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "read",
+      "target": "pre_edge",
+      "data_mapping": [
+        {
+          "source_output": "xas_obj",
+          "target_input": "xas_obj"
+        }
+      ]
+    },
+    {
+      "source": "pre_edge",
+      "target": "autobk",
+      "data_mapping": [
+        {
+          "source_output": "xas_obj",
+          "target_input": "xas_obj"
+        }
+      ]
+    },
+    {
+      "source": "autobk",
+      "target": "xftf",
+      "data_mapping": [
+        {
+          "source_output": "xas_obj",
+          "target_input": "xas_obj"
+        }
+      ]
+    },
+    {
+      "source": "xftf",
+      "target": "write",
+      "data_mapping": [
+        {
+          "source_output": "xas_obj",
+          "target_input": "xas_obj"
+        }
+      ]
+    }
+  ]
+}
