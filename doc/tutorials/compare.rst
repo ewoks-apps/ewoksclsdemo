@@ -51,13 +51,16 @@ The script writes the example data, executes the three workflows with the Ewoks 
 
 .. image:: img/xas_comparison.png
 
-It also prints the edge step of each package:
+It also prints the edge energy e0 and the edge step of each package:
 
 .. code-block:: text
 
-    Orange-Spectroscopy  e0 = -, edge step = 2.7330
-    ewoksxas             e0 = 8980.5, edge step = 2.7365
-    est                  e0 = 8980.5, edge step = 2.7365
+    Orange-Spectroscopy  e0 = 8980.5 eV, edge step = 2.7330
+    ewoksxas             e0 = 8980.5 eV, edge step = 2.7365
+    est                  e0 = 8980.5 eV, edge step = 2.7365
+
+Larch (ewoksxas and est) finds e0 in the spectrum.
+Orange-Spectroscopy does not find e0: the workflow gives it as the parameter "Edge" of the "XAS normalization".
 
 Look at the results
 -------------------
@@ -71,12 +74,7 @@ Look at the results
 Get the results
 ---------------
 
-Orange-Spectroscopy and ewoksxas give Orange tables. Get them with ``outputs`` of ``execute_graph``:
+The functions ``run_orange_spectroscopy``, ``run_ewoksxas`` and ``run_est`` in ``compare_xas.py`` get the results:
 
-.. literalinclude:: ../../scripts/compare_xas.py
-    :pyobject: run_ewoksxas
-
-est saves the results in an HDF5 file, in the group ``1.1/results``:
-
-.. literalinclude:: ../../scripts/compare_xas.py
-    :pyobject: run_est
+* Orange-Spectroscopy and ewoksxas give Orange tables. The script gets them with ``outputs`` of ``execute_graph``.
+* est saves the results in an HDF5 file, in the group ``1.1/results``.

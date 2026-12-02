@@ -25,11 +25,13 @@ def run_orange_spectroscopy(tab_file: Path) -> dict:
         inputs=[{"id": "file", "name": "recent_urls", "value": [tab_file.as_uri()]}],
         outputs=[
             {"id": "normalize", "name": "preprocessed_data", "new_name": "norm"},
+            {"id": "normalize", "name": "preprocessor", "new_name": "normalization"},
             {"id": "exafs", "name": "preprocessed_data", "new_name": "exafs"},
         ],
     )
     norm, exafs = results["norm"], results["exafs"]
     return {
+        "e0": results["normalization"].preprocessors[0].edge,
         "edge step": norm.get_column("edge_jump")[0],
         "norm": (getx(norm), norm.X[0]),
         "k2chi": (getx(exafs), exafs.X[0]),
@@ -97,8 +99,9 @@ def main(directory: str) -> None:
     }
 
     for package, result in results.items():
-        e0 = result.get("e0", "-")
-        print(f"{package:20s} e0 = {e0}, edge step = {result['edge step']:.4f}")
+        print(
+            f"{package:20s} e0 = {result['e0']:.1f} eV, edge step = {result['edge step']:.4f}"
+        )
 
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
     titles = {

@@ -61,8 +61,16 @@ In Python, use ``root_module``:
 
 .. code-block:: python
 
+    from ewoks import execute_graph
+
     execute_graph(
         "orange_spectroscopy_xas",
-        inputs=inputs,
+        inputs=[
+            {
+                "id": "file",
+                "name": "recent_urls",
+                "value": ["file:///data/cu_foil.tab"],
+            }
+        ],
         load_options={"root_module": "ewoksclsdemo.workflows"},
     )
