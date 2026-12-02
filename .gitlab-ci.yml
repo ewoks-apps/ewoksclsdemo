@@ -4,7 +4,6 @@ include:
 
 variables:
   DISABLE_BLACK_FLAKE8: "yes"
-  QT_API: "pyqt6"
   WARNING1: "ignore::DeprecationWarning:orangecanvas.utils.localization"
   WARNING2: "ignore::DeprecationWarning:orangecanvas.utils.localization.si"
   WARNING3: "ignore:invalid value encountered in sqrt:RuntimeWarning:orangecontrib.spectroscopy.widgets.preprocessors.xas" # k of the energies below the edge
@@ -17,23 +16,32 @@ ruff:
 
 test-3.10:
   extends: .test-3.10_glx
+  variables:
+    QT_API: "pyqt6" # the template sets PyQt5 for each job
 
 test-3.14:
   extends: .test-3.14_glx
+  variables:
+    QT_API: "pyqt6" # the template sets PyQt5 for each job
 
 build_sdist:
   extends: .build_sdist
 
 test_sdist-3.10:
   extends: .test_sdist-3.10_glx
+  variables:
+    QT_API: "pyqt6" # the template sets PyQt5 for each job
 
 test_sdist-3.14:
   extends: .test_sdist-3.14_glx
+  variables:
+    QT_API: "pyqt6" # the template sets PyQt5 for each job
 
 # Execute the commands of the tutorials
 tutorials-3.12:
   extends: .test-3.12_glx
   variables:
+    QT_API: "pyqt6"
     MPLBACKEND: "Agg"
   script:
     - python -m pip install $PIP_INSTALL_OPTIONS . matplotlib
