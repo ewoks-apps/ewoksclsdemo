@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-03
+
 ### Changed
 
 - Require ewoks 7.0 and ewokscore 5.1.
@@ -23,5 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Script `compare_xas.py`: compare the results of Orange-Spectroscopy, ewoksxas and est.
 - Documentation with tutorials.
 
-[Unreleased]: https://github.com/ewoks-apps/ewoksclsdemo/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ewoks-apps/ewoksclsdemo/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ewoks-apps/ewoksclsdemo/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ewoks-apps/ewoksclsdemo/releases/tag/v1.0.0
