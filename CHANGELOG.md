@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require ewoks 7.0 and ewokscore 5.1.
+
 ## [1.0.0] - 2026-12-02
 
 ### Added

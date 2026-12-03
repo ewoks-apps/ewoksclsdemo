@@ -24,8 +24,8 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "ewoks",
-    "ewokscore",
+    "ewoks >=7.0.0rc2",
+    "ewokscore >=5.1.0rc9",
     "ewoksorange[orange] >=6.0.0rc9",
     "orange-spectroscopy",
     "ewoksxas >=0.4.0rc1",

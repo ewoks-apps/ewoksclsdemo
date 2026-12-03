@@ -64,7 +64,6 @@ Larch (ewoksxas and est) finds e0 in the spectrum.
 Orange-Spectroscopy does not find e0: the workflow gives it as the parameter "Edge" of the "XAS normalization".
 
 Before the results, Ewoks prints a log line when each task starts and finishes.
-The Orange-Spectroscopy widgets also print two warnings. See :doc:`orange_spectroscopy`.
 
 Look at the results
 -------------------

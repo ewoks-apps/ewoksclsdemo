@@ -84,9 +84,6 @@ On the command line:
 * ``--outputs end`` prints the outputs of the last node, ``spectra``.
   Its output ``annotated_data`` is the k² chi(k) table.
 
-The Orange-Spectroscopy widgets also print a ``UserWarning`` ("should define __eq__ and __hash__") and a ``RuntimeWarning`` ("invalid value encountered in sqrt").
-These warnings do not change the results.
-
 In Python, get the k² chi(k) table from the output of the node ``exafs``:
 
 .. code-block:: python
